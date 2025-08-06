@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Volumen de Paralelepípedo</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --dark: #1b263b;
+            --light: #f8f9fa;
+            --success: #4cc9f0;
+            --warning: #f72585;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f7fa;
+            color: var(--dark);
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        h1, h2 {
+            color: var(--secondary);
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .input-section {
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        label {
+            display: inline-block;
+            width: 100px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .coord-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        .coord-input {
+            width: 60px;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+        
+        .coord-input:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .coord-label {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            color: #adb5bd;
+            pointer-events: none;
+            transition: all 0.2s;
+        }
+        
+        .coord-input:focus + .coord-label,
+        .coord-input:not(:placeholder-shown) + .coord-label {
+            top: -18px;
+            left: 5px;
+            font-size: 12px;
+            color: var(--primary);
+            background-color: white;
+            padding: 0 5px;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: block;
+            margin: 30px auto;
+            width: 200px;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            padding: 20px;
+            background-color: var(--light);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        #graph {
+            width: 100%;
+            height: 500px;
+            margin-top: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .formula-box {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .info-box {
+            background-color: #e2f3fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--success);
+        }
+        
+        .vector-color {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .vector-a { background-color: red; }
+        .vector-b { background-color: green; }
+        .vector-c { background-color: blue; }
+        
+        /* Estilos para las pestañas */
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .spherical-input-group {
+            margin-bottom: 15px;
+        }
+        
+        .spherical-input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            text-align: center;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de Volumen de Paralelepípedo</h1>
+        <p class="subtitle">Calcula el volumen formado por tres vectores en el espacio 3D</p>
+        
+        <div class="info-box">
+            <h3>¿Para qué sirve este programa?</h3>
+            <p>Esta herramienta calcula el volumen del paralelepípedo formado por tres vectores en el espacio tridimensional. 
+            El volumen se calcula mediante el producto triple escalar: |(A × B) · C|, que representa el valor absoluto del 
+            producto punto entre el vector C y el producto cruz de A y B.</p>
+            <p>En física e ingeniería, este cálculo es útil para determinar volúmenes, torque y otras magnitudes vectoriales.</p>
+        </div>
+        
+        <div class="formula-box">
+            Fórmula del volumen: <strong>V = |(A × B) · C|</strong>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="changeTab('rectangular')">Coordenadas Rectangulares</div>
+            <div class="tab" onclick="changeTab('spherical')">Coordenadas Esféricas</div>
+        </div>
+        
+        <div id="rectangular-tab" class="tab-content active">
+            <div class="input-section">
+                <h2>Ingrese los vectores</h2>
+                
+                <div class="input-group">
+                    <label for="ax">Vector A:</label>
+                    <div class="coord-container">
+                        <input type="number" id="ax" class="coord-input" placeholder=" ">
+                        <span class="coord-label">x</span>
+                    </div>
+                    <div class="coord-container">
+                        <input type="number" id="ay" class="coord-input" placeholder=" ">
+                        <span class="coord-label">y</span>
+                    </div>
+                    <div class="divider">,</div>
+                    <div class="coord-container">
+                        <input type="number" id="az" class="coord-input" placeholder=" ">
+                        <span class="coord-label">z</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="bx">Vector B:</label>
+                    <div class="coord-container">
+                        <input type="number" id="bx" class="coord-input" placeholder=" ">
+                        <span class="coord-label">x</span>
+                    </div>
+                    <div class="coord-container">
+                        <input type="number" id="by" class="coord-input" placeholder=" ">
+                        <span class="coord-label">y</span>
+                    </div>
+                    <div class="divider">,</div>
+                    <div class="coord-container">
+                        <input type="number" id="bz" class="coord-input" placeholder=" ">
+                        <span class="coord-label">z</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="cx">Vector C:</label>
+                    <div class="coord-container">
+                        <input type="number" id="cx" class="coord-input" placeholder=" ">
+                        <span class="coord-label">x</span>
+                    </div>
+                    <div class="coord-container">
+                        <input type="number" id="cy" class="coord-input" placeholder=" ">
+                        <span class="coord-label">y</span>
+                    </div>
+                    <div class="divider">,</div>
+                    <div class="coord-container">
+                        <input type="number" id="cz" class="coord-input" placeholder=" ">
+                        <span class="coord-label">z</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="spherical-tab" class="tab-content">
+            <div class="input-section">
+                <h2>Ingrese los vectores en coordenadas esféricas</h2>
+                
+                <div class="spherical-input-group">
+                    <label for="a-r">Vector A:</label>
+                    <span>r = <input type="number" id="a-r" class="spherical-input" placeholder="Magnitud"></span>
+                    <span>θ = <input type="number" id="a-theta" class="spherical-input" placeholder="Ángulo θ (grados)"></span>
+                    <span>φ = <input type="number" id="a-phi" class="spherical-input" placeholder="Ángulo φ (grados)"></span>
+                </div>
+                
+                <div class="spherical-input-group">
+                    <label for="b-r">Vector B:</label>
+                    <span>r = <input type="number" id="b-r" class="spherical-input" placeholder="Magnitud"></span>
+                    <span>θ = <input type="number" id="b-theta" class="spherical-input" placeholder="Ángulo θ (grados)"></span>
+                    <span>φ = <input type="number" id="b-phi" class="spherical-input" placeholder="Ángulo φ (grados)"></span>
+                </div>
+                
+                <div class="spherical-input-group">
+                    <label for="c-r">Vector C:</label>
+                    <span>r = <input type="number" id="c-r" class="spherical-input" placeholder="Magnitud"></span>
+                    <span>θ = <input type="number" id="c-theta" class="spherical-input" placeholder="Ángulo θ (grados)"></span>
+                    <span>φ = <input type="number" id="c-phi" class="spherical-input" placeholder="Ángulo φ (grados)"></span>
+                </div>
+                
+                <div class="info-box" style="margin-top: 20px;">
+                    <p><strong>Nota:</strong> En coordenadas esféricas:</p>
+                    <ul>
+                        <li><strong>r</strong>: Magnitud del vector (distancia desde el origen)</li>
+                        <li><strong>θ (theta)</strong>: Ángulo en el plano XY desde el eje X positivo (0° a 360°)</li>
+                        <li><strong>φ (phi)</strong>: Ángulo desde el eje Z positivo (0° a 180°)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="calcularVolumen()">Calcular Volumen</button>
+        
+        <div id="result">
+            <p style="text-align: center; color: #6c757d;">Ingrese las coordenadas de los tres vectores y haga clic en "Calcular Volumen"</p>
+        </div>
+        
+        <div id="graph"></div>
+    </div>
+    
+    <script>
+        function changeTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Actualizar el estado de los botones de pestaña
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+        
+        function sphericalToCartesian(r, theta, phi) {
+            // Convertir ángulos de grados a radianes
+            const thetaRad = theta * Math.PI / 180;
+            const phiRad = phi * Math.PI / 180;
+            
+            // Calcular componentes cartesianas
+            const x = r * Math.sin(phiRad) * Math.cos(thetaRad);
+            const y = r * Math.sin(phiRad) * Math.sin(thetaRad);
+            const z = r * Math.cos(phiRad);
+            
+            return {x, y, z};
+        }
+        
+        function calcularVolumen() {
+            try {
+                let ax, ay, az, bx, by, bz, cx, cy, cz;
+                let hasEmptyInput = false;
+                
+                // Determinar qué pestaña está activa
+                const activeTab = document.querySelector('.tab-content.active').id;
+                
+                if (activeTab === 'rectangular-tab') {
+                    // Obtener valores de los vectores rectangulares
+                    ax = parseFloat(document.getElementById('ax').value);
+                    ay = parseFloat(document.getElementById('ay').value);
+                    az = parseFloat(document.getElementById('az').value);
+                    
+                    bx = parseFloat(document.getElementById('bx').value);
+                    by = parseFloat(document.getElementById('by').value);
+                    bz = parseFloat(document.getElementById('bz').value);
+                    
+                    cx = parseFloat(document.getElementById('cx').value);
+                    cy = parseFloat(document.getElementById('cy').value);
+                    cz = parseFloat(document.getElementById('cz').value);
+                    
+                    // Verificar si algún campo está vacío
+                    hasEmptyInput = [ax, ay, az, bx, by, bz, cx, cy, cz].some(val => isNaN(val));
+                } else {
+                    // Obtener valores de los vectores esféricos
+                    const a_r = parseFloat(document.getElementById('a-r').value);
+                    const a_theta = parseFloat(document.getElementById('a-theta').value);
+                    const a_phi = parseFloat(document.getElementById('a-phi').value);
+                    
+                    const b_r = parseFloat(document.getElementById('b-r').value);
+                    const b_theta = parseFloat(document.getElementById('b-theta').value);
+                    const b_phi = parseFloat(document.getElementById('b-phi').value);
+                    
+                    const c_r = parseFloat(document.getElementById('c-r').value);
+                    const c_theta = parseFloat(document.getElementById('c-theta').value);
+                    const c_phi = parseFloat(document.getElementById('c-phi').value);
+                    
+                    // Verificar si algún campo está vacío
+                    hasEmptyInput = [a_r, a_theta, a_phi, b_r, b_theta, b_phi, c_r, c_theta, c_phi].some(val => isNaN(val));
+                    
+                    if (!hasEmptyInput) {
+                        const a_cart = sphericalToCartesian(a_r, a_theta, a_phi);
+                        ax = a_cart.x;
+                        ay = a_cart.y;
+                        az = a_cart.z;
+                        
+                        const b_cart = sphericalToCartesian(b_r, b_theta, b_phi);
+                        bx = b_cart.x;
+                        by = b_cart.y;
+                        bz = b_cart.z;
+                        
+                        const c_cart = sphericalToCartesian(c_r, c_theta, c_phi);
+                        cx = c_cart.x;
+                        cy = c_cart.y;
+                        cz = c_cart.z;
+                    }
+                }
+                
+                // Si hay campos vacíos, mostrar mensaje
+                if (hasEmptyInput) {
+                    document.getElementById('result').innerHTML = `
+                        <p style="color: var(--warning); text-align: center;">Por favor complete todos los campos para calcular el volumen</p>
+                    `;
+                    return;
+                }
+                
+                // Verificar si todos los valores son cero
+                if ([ax, ay, az, bx, by, bz, cx, cy, cz].every(val => val === 0)) {
+                    document.getElementById('result').innerHTML = `
+                        <p style="color: var(--warning); text-align: center;">Todos los vectores son cero. El volumen es cero.</p>
+                    `;
+                    dibujarParalelepipedo(ax, ay, az, bx, by, bz, cx, cy, cz, 0);
+                    return;
+                }
+                
+                // Calcular producto cruz A × B
+                const crossX = ay * bz - az * by;
+                const crossY = az * bx - ax * bz;
+                const crossZ = ax * by - ay * bx;
+                
+                // Calcular producto punto (A × B) · C
+                const dotProduct = crossX * cx + crossY * cy + crossZ * cz;
+                
+                // Volumen es el valor absoluto del producto triple
+                const volumen = Math.abs(dotProduct);
+                
+                // Mostrar resultado
+                let resultHTML = `
+                    <h3>Resultados</h3>
+                    <p><strong>Volumen del paralelepípedo:</strong> <span style="font-size: 1.2em; color: var(--primary);">${volumen.toFixed(2)}</span></p>
+                    
+                    <div style="margin-top: 15px;">
+                        <p><span class="vector-color vector-a"></span> <strong>Vector A:</strong> (${ax.toFixed(2)}, ${ay.toFixed(2)}, ${az.toFixed(2)})</p>
+                        <p><span class="vector-color vector-b"></span> <strong>Vector B:</strong> (${bx.toFixed(2)}, ${by.toFixed(2)}, ${bz.toFixed(2)})</p>
+                        <p><span class="vector-color vector-c"></span> <strong>Vector C:</strong> (${cx.toFixed(2)}, ${cy.toFixed(2)}, ${cz.toFixed(2)})</p>
+                    </div>
+                    
+                    <div style="margin-top: 15px; background-color: #f1f3f5; padding: 10px; border-radius: 5px;">
+                        <p><strong>Producto cruz A × B:</strong> (${crossX.toFixed(2)}, ${crossY.toFixed(2)}, ${crossZ.toFixed(2)})</p>
+                        <p><strong>Producto triple (A × B) · C:</strong> ${dotProduct.toFixed(2)}</p>
+                    </div>
+                `;
+                
+                if (activeTab === 'spherical-tab') {
+                    resultHTML += `
+                        <div style="margin-top: 15px; background-color: #f1f3f5; padding: 10px; border-radius: 5px;">
+                            <p><strong>Coordenadas convertidas a cartesianas:</strong></p>
+                            <p><span class="vector-color vector-a"></span> <strong>Vector A:</strong> (${ax.toFixed(2)}, ${ay.toFixed(2)}, ${az.toFixed(2)})</p>
+                            <p><span class="vector-color vector-b"></span> <strong>Vector B:</strong> (${bx.toFixed(2)}, ${by.toFixed(2)}, ${bz.toFixed(2)})</p>
+                            <p><span class="vector-color vector-c"></span> <strong>Vector C:</strong> (${cx.toFixed(2)}, ${cy.toFixed(2)}, ${cz.toFixed(2)})</p>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('result').innerHTML = resultHTML;
+                
+                // Dibujar el paralelepípedo con flechas en los vectores
+                dibujarParalelepipedo(ax, ay, az, bx, by, bz, cx, cy, cz, volumen);
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <p style="color: var(--warning); text-align: center;">Error al calcular. Por favor ingrese valores numéricos válidos.</p>
+                `;
+                console.error(error);
+            }
+        }
+        
+        function dibujarParalelepipedo(ax, ay, az, bx, by, bz, cx, cy, cz, volumen) {
+            // Origen
+            const o = {x: 0, y: 0, z: 0};
+            
+            // Puntos del paralelepípedo
+            const a = {x: ax, y: ay, z: az};
+            const b = {x: bx, y: by, z: bz};
+            const c = {x: cx, y: cy, z: cz};
+            
+            const ab = {x: ax+bx, y: ay+by, z: az+bz};
+            const ac = {x: ax+cx, y: ay+cy, z: az+cz};
+            const bc = {x: bx+cx, y: by+cy, z: bz+cz};
+            
+            const abc = {x: ax+bx+cx, y: ay+by+cy, z: az+bz+cz};
+            
+            // Crear trazas para las aristas
+            const lineWidth = 3;
+            const traces = [
+                // Aristas desde el origen (con flechas)
+                ...createVectorTrace(o, a, 'Vector A', 'red', lineWidth),
+                ...createVectorTrace(o, b, 'Vector B', 'green', lineWidth),
+                ...createVectorTrace(o, c, 'Vector C', 'blue', lineWidth),
+                
+                // Aristas paralelas a A
+                createEdgeTrace(b, ab, '', 'red', lineWidth),
+                createEdgeTrace(c, ac, '', 'red', lineWidth),
+                createEdgeTrace(bc, abc, '', 'red', lineWidth),
+                
+                // Aristas paralelas a B
+                createEdgeTrace(a, ab, '', 'green', lineWidth),
+                createEdgeTrace(c, bc, '', 'green', lineWidth),
+                createEdgeTrace(ac, abc, '', 'green', lineWidth),
+                
+                // Aristas paralelas a C
+                createEdgeTrace(a, ac, '', 'blue', lineWidth),
+                createEdgeTrace(b, bc, '', 'blue', lineWidth),
+                createEdgeTrace(ab, abc, '', 'blue', lineWidth)
+            ];
+            
+            // Configuración del gráfico
+            const layout = {
+                title: `Paralelepípedo - Volumen: ${volumen.toFixed(2)}`,
+                scene: {
+                    xaxis: {title: 'Eje X'},
+                    yaxis: {title: 'Eje Y'},
+                    zaxis: {title: 'Eje Z'},
+                    aspectmode: 'data',
+                    camera: {
+                        eye: {x: 1.5, y: 1.5, z: 1}
+                    }
+                },
+                margin: {l: 0, r: 0, b: 0, t: 40},
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            };
+            
+            Plotly.newPlot('graph', traces, layout);
+        }
+        
+        function createEdgeTrace(p1, p2, name, color, width) {
+            return {
+                type: 'scatter3d',
+                mode: 'lines',
+                x: [p1.x, p2.x],
+                y: [p1.y, p2.y],
+                z: [p1.z, p2.z],
+                name: name,
+                line: {
+                    color: color,
+                    width: width
+                },
+                showlegend: name !== ''
+            };
+        }
+        
+        function createVectorTrace(p1, p2, name, color, width) {
+            // Longitud del vector
+            const length = Math.sqrt(
+                Math.pow(p2.x - p1.x, 2) + 
+                Math.pow(p2.y - p1.y, 2) + 
+                Math.pow(p2.z - p1.z, 2)
+            );
+            
+            // Tamaño de la cabeza de la flecha (10% de la longitud del vector)
+            const arrowHeadSize = length * 0.1;
+            
+            // Dirección del vector
+            const dir = {
+                x: (p2.x - p1.x) / length,
+                y: (p2.y - p1.y) / length,
+                z: (p2.z - p1.z) / length
+            };
+            
+            // Punto donde termina el cuerpo de la flecha y comienza la cabeza
+            const arrowBodyEnd = {
+                x: p2.x - dir.x * arrowHeadSize,
+                y: p2.y - dir.y * arrowHeadSize,
+                z: p2.z - dir.z * arrowHeadSize
+            };
+            
+            // Crear traza para el cuerpo de la flecha
+            const bodyTrace = {
+                type: 'scatter3d',
+                mode: 'lines',
+                x: [p1.x, arrowBodyEnd.x],
+                y: [p1.y, arrowBodyEnd.y],
+                z: [p1.z, arrowBodyEnd.z],
+                name: name,
+                line: {
+                    color: color,
+                    width: width
+                },
+                showlegend: true
+            };
+            
+            // Crear traza para la cabeza de la flecha (cono)
+            const coneTrace = {
+                type: 'cone',
+                x: [arrowBodyEnd.x],
+                y: [arrowBodyEnd.y],
+                z: [arrowBodyEnd.z],
+                u: [dir.x * arrowHeadSize],
+                v: [dir.y * arrowHeadSize],
+                w: [dir.z * arrowHeadSize],
+                anchor: 'tip',
+                sizemode: 'absolute',
+                sizeref: arrowHeadSize,
+                showscale: false,
+                colorscale: [[0, color], [1, color]],
+                name: name,
+                showlegend: false
+            };
+            
+            return [bodyTrace, coneTrace];
+        }
+        
+        // Manejar el evento Enter en los inputs
+        document.querySelectorAll('.coord-input, .spherical-input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcularVolumen();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
